@@ -1,0 +1,7 @@
+Name: db
+Status: RUNNING
+Type: container
+PID: 1667
+Ips: eth0: inet 10.10.10.5
+Profiles: default
+Snapshots: nightly, before-maintenance

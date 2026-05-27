@@ -1,0 +1,55 @@
+@startuml
+title Container Resolution
+
+start
+:Receive container target;
+:Apply runtime filter / Incus remote / project;
+:Collect containers from available runtime CLIs;
+note right
+docker, podman, nerdctl,
+crictl, incus, lxc, lxc-info
+end note
+:Add LXC/Incus candidates from /proc cgroup scan;
+
+if (No match?) then (yes)
+  :Try direct lookup\nincus/lxc/lxc-info by name;
+endif
+
+if (No match?) then (yes)
+  :Return not found;
+  stop
+endif
+
+if (Multiple matches?) then (yes)
+  :Print disambiguation list;
+  stop
+endif
+
+:Enrich container metadata;
+:Read HostPID from match or runtime inspect;
+
+if (Host PID > 0?) then (yes)
+  if (Incus/LXD/LXC?) then (yes)
+    :Trust host PID;
+  else (no)
+    :Verify cgroup PID\nagainst container ID;
+  endif
+  if (PID accepted?) then (yes)
+    :analyze_pid(host PID);
+    :Attach container label;
+    :Timeline + warnings + risk;
+    :Render process\nor JSON/graph;
+    stop
+  endif
+endif
+
+:Render container fallback;
+note right
+Used when the workload process is
+not visible or PID verification fails.
+Supports text / short / tree /
+warnings / JSON / graph.
+end note
+stop
+
+@enduml

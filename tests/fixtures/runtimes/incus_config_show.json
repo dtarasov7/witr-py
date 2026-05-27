@@ -1,0 +1,21 @@
+{
+  "architecture": "x86_64",
+  "config": {
+    "image.description": "Debian bookworm amd64",
+    "image.fingerprint": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "limits.cpu": "2",
+    "limits.memory": "512MiB"
+  },
+  "devices": {
+    "root": {
+      "type": "disk",
+      "path": "/",
+      "pool": "default"
+    },
+    "eth0": {
+      "type": "nic",
+      "network": "incusbr0"
+    }
+  },
+  "profiles": ["default", "prod"]
+}

@@ -1,0 +1,24 @@
+{
+  "status": {
+    "id": "0f8d5b94bbd5d8f9851cfa11111111111111111111111111111111111111",
+    "metadata": {
+      "name": "api"
+    },
+    "mounts": [
+      {
+        "hostPath": "/var/lib/app",
+        "containerPath": "/data",
+        "readonly": false
+      }
+    ],
+    "startedAt": "2026-05-24T05:43:10.000000000Z"
+  },
+  "info": {
+    "pid": 2442,
+    "runtimeSpec": {
+      "process": {
+        "args": ["/usr/local/bin/api", "--listen", ":8080"]
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+[
+  {
+    "name": "web",
+    "type": "container",
+    "status": "Running",
+    "created_at": "2026-05-24T08:42:52+03:00",
+    "last_used_at": "2026-05-24T08:43:10+03:00",
+    "profiles": ["default", "prod"],
+    "expanded_config": {
+      "image.description": "Debian bookworm amd64",
+      "image.fingerprint": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "limits.memory": "512MiB",
+      "security.nesting": "false"
+    },
+    "expanded_devices": {
+      "eth0": {
+        "type": "nic",
+        "network": "incusbr0"
+      },
+      "root": {
+        "type": "disk",
+        "path": "/",
+        "pool": "default"
+      },
+      "http": {
+        "type": "proxy",
+        "listen": "tcp:0.0.0.0:8080",
+        "connect": "tcp:127.0.0.1:80"
+      }
+    },
+    "snapshots": [
+      {"name": "before-upgrade"}
+    ]
+  }
+]

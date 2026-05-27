@@ -1,0 +1,1 @@
+fbb128cee7b4475d9c0e0f3a7d9c6b5a4d3e2f10000000000000000000000001|nginx|nginx:1.27-alpine|"nginx -g 'daemon off;'"|running|Up 44 minutes|2026-05-24 08:42:52 +0300 MSK|bridge|/srv/www:/usr/share/nginx/html:ro|0.0.0.0:8081->80/tcp|com.docker.compose.project=web,com.docker.compose.service=nginx

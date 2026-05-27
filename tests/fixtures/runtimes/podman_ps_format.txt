@@ -1,0 +1,1 @@
+2dc2197e679e1111111111111111111111111111111111111111111111111111|nt|openresty/openresty:alpine|"nginx -g 'daemon off;'"|running|Up 44 minutes|2026-05-24 08:42:53 +0300 MSK|podman|/srv/nt:/usr/local/openresty/nginx/html:ro|0.0.0.0:19443->443/tcp|

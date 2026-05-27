@@ -1,0 +1,56 @@
+@startuml
+title witr.py: общая архитектура
+
+actor "Оператор" as Operator
+
+rectangle "witr.py" {
+  component "Парсер аргументов\nbuild_parser" as Parser
+  component "Сбор целей\ncollect_targets_in_order" as Targets
+  component "Слой разрешения целей\nresolve_target / resolve_container" as Resolver
+  component "Анализатор процесса\nanalyze_pid" as Analyzer
+  component "Контекстные коллекторы\nnamespaces / cgroups / security / files" as Context
+  component "Определение источника\ndetect_source" as Source
+  component "Risk / Policy / Timeline" as Risk
+  component "Рендер вывода\ntext / JSON / warnings / risk" as Output
+  component "Рендер графов\nDOT / PlantUML / Mermaid" as Graph
+  component "Curses TUI\n6 вкладок + detail + side panels" as TUI
+}
+
+database "/proc\nprocess / fd / net / ns / cgroup" as Proc
+database "/sys/fs/cgroup\n/sys/dev/block" as Sysfs
+component "Runtime CLI\nDocker / Podman / nerdctl / crictl\nIncus / LXD / LXC / lxc-info" as Runtime
+component "Системные утилиты\nsystemctl / lsof / netstat" as Tools
+
+Operator --> Parser : аргументы CLI
+Operator --> TUI : клавиши TUI
+Parser --> Targets
+Targets --> Resolver
+Resolver --> Proc
+Resolver --> Runtime
+Resolver --> Tools
+Resolver --> Analyzer
+
+Analyzer --> Proc
+Analyzer --> Context
+Analyzer --> Source
+Analyzer --> Risk
+Context --> Proc
+Context --> Sysfs
+Source --> Proc
+Source --> Runtime
+Source --> Tools
+Risk --> Context
+Risk --> Source
+
+Analyzer --> Output
+Analyzer --> Graph
+TUI --> Resolver
+TUI --> Analyzer
+TUI --> Context
+TUI --> Risk
+
+Output --> Operator : текст / JSON
+Graph --> Operator : DOT / PlantUML / Mermaid
+TUI --> Operator : терминальный UI
+
+@enduml

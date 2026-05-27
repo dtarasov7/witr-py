@@ -1,0 +1,17 @@
+{
+  "containers": [
+    {
+      "id": "0f8d5b94bbd5d8f9851cfa11111111111111111111111111111111111111",
+      "podSandboxId": "7d5f3f1111111111111111111111111111111111111111111111111111111",
+      "metadata": {
+        "name": "api",
+        "attempt": 0
+      },
+      "image": {
+        "image": "registry.example.local/team/api:1.4.2"
+      },
+      "createdAt": "2026-05-24T05:42:52.123456789Z",
+      "state": "CONTAINER_RUNNING"
+    }
+  ]
+}

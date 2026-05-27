@@ -1,0 +1,85 @@
+{
+  "name": "example-production",
+  "thresholds": {
+    "risk_medium": 30,
+    "risk_high": 70,
+    "memory_usage_ratio": 0.92,
+    "pids_usage_ratio": 0.90,
+    "memory_pressure_some_avg10": 10.0,
+    "cpu_pressure_some_avg10": 50.0,
+    "io_pressure_some_avg10": 10.0,
+    "io_pressure_full_avg10": 5.0,
+    "recent_restart_seconds": 600,
+    "multiple_restarts": 2,
+    "frequent_restarts": 5,
+    "high_io_usage": "10GB",
+    "high_container_io_usage": "1GB"
+  },
+  "allowlist": {
+    "services": [
+      "nginx.service",
+      "postgresql*.service"
+    ],
+    "processes": [
+      "node_exporter"
+    ],
+    "containers": [
+      "kubernetes",
+      "docker"
+    ],
+    "warnings": [
+      "Container cgroup has no explicit I/O throttle limit",
+      "Cgroup has explicit I/O throttle limit:*"
+    ],
+    "suppress_categories": [
+      "identity",
+      "baseline",
+      "filesystem",
+      "cgroup-limit"
+    ]
+  },
+  "denylist": {
+    "services": [
+      "telnet.service",
+      "rsh*.service"
+    ],
+    "processes": [
+      "nc",
+      "ncat",
+      "socat"
+    ],
+    "containers": [
+      "unknown-runtime"
+    ],
+    "warnings": [
+      "*deleted binary*"
+    ]
+  },
+  "requirements": {
+    "internet-facing-services": {
+      "services": [
+        "nginx.service",
+        "httpd.service",
+        "postgresql*.service"
+      ],
+      "require": [
+        "seccomp",
+        "no_new_privs",
+        "non_root"
+      ],
+      "score": 25
+    },
+    "container-resource-guardrails": {
+      "containers": [
+        "docker",
+        "kubernetes"
+      ],
+      "require": [
+        "memory_limit",
+        "io_limit",
+        "pid_limit"
+      ],
+      "score": 20
+    }
+  }
+}

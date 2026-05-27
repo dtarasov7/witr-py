@@ -1,0 +1,77 @@
+@startuml
+title CLI Target Processing Pipeline
+
+start
+:Parse command-line flags;
+if (help/version?) then (yes)
+  :Print or write through --output;
+  stop
+endif
+
+:Validate mutually exclusive graph flags;
+:Load risk policy;
+:Configure container runtime / Incus remote / project;
+
+if (Interactive mode?) then (yes)
+  if (--output set?) then (yes)
+    :Return invalid input;
+    stop
+  endif
+  :Start curses TUI;
+  stop
+endif
+
+if (No targets?) then (yes)
+  if (--output set?) then (yes)
+    :Return invalid input;
+    stop
+  endif
+  :Start curses TUI;
+  stop
+endif
+
+:Collect targets in command-line order;
+
+repeat
+  if (container target?) then (yes)
+    :resolve_container + enrich;
+    if (host PID visible and accepted?) then (yes)
+      :analyze_pid(host PID);
+      :container label + timeline warnings + risk;
+    else (no)
+      :container fallback result;
+    endif
+  else (no)
+    :resolve_target to PID;
+    if (port PID=1 systemd?) then (yes)
+      :best-effort systemd socket service;
+    endif
+    :analyze_pid(PID);
+    if (port target?) then (yes)
+      :socket state / explanation;
+    endif
+  endif
+
+  if (JSON mode?) then (yes)
+    :Append JSON result/error;
+  elseif (Graph mode?) then (yes)
+    :Append graph item\nor print single graph;
+  else (no)
+    :Render text / short / tree /\nwarnings / risk / explain-risk / env;
+  endif
+repeat while (More targets?) is (yes)
+
+if (JSON multi-target?) then (yes)
+  :Print JSON array;
+elseif (Graph multi-target?) then (yes)
+  :Print aggregate graph;
+endif
+
+if (--output set?) then (yes)
+  :Write stdout buffer to UTF-8 file;
+endif
+
+:Return highest exit code;
+stop
+
+@enduml

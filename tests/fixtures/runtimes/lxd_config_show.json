@@ -1,0 +1,14 @@
+{
+  "config": {
+    "image.description": "Ubuntu 24.04 LTS",
+    "image.fingerprint": "abcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcd"
+  },
+  "devices": {
+    "root": {
+      "type": "disk",
+      "path": "/",
+      "pool": "fast-zfs"
+    }
+  },
+  "profiles": ["default"]
+}

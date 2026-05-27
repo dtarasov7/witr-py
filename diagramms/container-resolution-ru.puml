@@ -1,0 +1,55 @@
+@startuml
+title Разрешение контейнера
+
+start
+:Получить container target;
+:Применить runtime filter / Incus remote / project;
+:Собрать контейнеры из доступных runtime CLI;
+note right
+docker, podman, nerdctl,
+crictl, incus, lxc, lxc-info
+end note
+:Добавить LXC/Incus кандидаты из /proc cgroup scan;
+
+if (Совпадений нет?) then (да)
+  :Попробовать direct lookup\nincus/lxc/lxc-info по имени;
+endif
+
+if (Совпадений нет?) then (да)
+  :Вернуть not found;
+  stop
+endif
+
+if (Несколько совпадений?) then (да)
+  :Показать список для уточнения;
+  stop
+endif
+
+:Дополнить метаданные контейнера;
+:Взять HostPID из match или runtime inspect;
+
+if (Host PID > 0?) then (да)
+  if (Incus/LXD/LXC?) then (да)
+    :Доверять host PID;
+  else (нет)
+    :Проверить cgroup PID\nс container ID;
+  endif
+  if (PID принят?) then (да)
+    :analyze_pid(host PID);
+    :Добавить container label;
+    :Timeline + warnings + risk;
+    :Отрисовать процесс\nили JSON/graph;
+    stop
+  endif
+endif
+
+:Отрисовать container fallback;
+note right
+Используется, когда workload process
+не виден или PID не прошел проверку.
+Поддерживает text / short / tree /
+warnings / JSON / graph.
+end note
+stop
+
+@enduml

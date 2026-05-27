@@ -1,0 +1,75 @@
+@startuml
+title Состояния TUI
+
+[*] --> ListView
+
+ListView --> ProcessesTab : клавиша 1
+ListView --> PortsTab : клавиша 2
+ListView --> ContainersTab : клавиша 3
+ListView --> LocksTab : клавиша 4
+ListView --> CgroupsTab : клавиша 5
+ListView --> NamespacesTab : клавиша 6
+
+ProcessesTab --> SearchMode : /
+PortsTab --> SearchMode : /
+ContainersTab --> SearchMode : /
+LocksTab --> SearchMode : /
+CgroupsTab --> SearchMode : /
+NamespacesTab --> SearchMode : /
+
+note right of SearchMode
+  pattern  = включить совпадения
+  !pattern = исключить совпадения
+  !!text   = искать буквальный !text
+end note
+
+SearchMode --> ListView : Enter / Esc
+
+ProcessesTab --> ProcessTreeFocus : Right
+ProcessTreeFocus --> ProcessesTab : Left
+ProcessTreeFocus --> ProcessTreeFocus : Up / Down
+ProcessTreeFocus --> DetailView : Enter на PID из ancestry tree
+
+ProcessesTab --> DetailView : Enter на процессе
+PortsTab --> DetailView : Enter на владельце сокета
+ContainersTab --> DetailView : Enter на host-visible процессе
+ContainersTab --> ContainerDetailView : Enter без host PID
+LocksTab --> DetailView : Enter на владельце блокировки
+CgroupsTab --> DetailView : Enter на PID
+NamespacesTab --> DetailView : Enter на PID
+
+DetailView --> ListView : q / Esc
+ContainerDetailView --> ListView : q / Esc
+ListView --> HelpOverlay : ?
+DetailView --> HelpOverlay : ?
+ContainerDetailView --> HelpOverlay : ?
+HelpOverlay --> ListView : ? / q / Esc / Enter
+ListView --> [*] : q / Esc
+
+state ListView {
+  [*] --> ProcessesTab
+  ProcessesTab --> PortsTab : Tab
+  PortsTab --> ContainersTab : Tab
+  ContainersTab --> LocksTab : Tab
+  LocksTab --> CgroupsTab : Tab
+  CgroupsTab --> NamespacesTab : Tab
+  NamespacesTab --> ProcessesTab : Tab
+}
+
+state DetailView {
+  [*] --> ProcessDetail
+  ProcessDetail --> RuntimeDetail : Tab / 2
+  RuntimeDetail --> EnvDetail : Tab / 3
+  EnvDetail --> FDsDetail : Tab / 4
+  FDsDetail --> ProcessDetail : Tab / 1
+}
+
+state ContainerDetailView {
+  [*] --> ContainerInfo
+  ContainerInfo --> ContainerRuntime : Tab / 2
+  ContainerRuntime --> ContainerPorts : Tab / 3
+  ContainerPorts --> ContainerConfig : Tab / 4
+  ContainerConfig --> ContainerInfo : Tab / 1
+}
+
+@enduml

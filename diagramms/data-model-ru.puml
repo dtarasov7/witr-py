@@ -1,0 +1,301 @@
+@startuml
+title Основная модель данных
+
+class Target {
+  Type
+  Value
+}
+
+class Process {
+  PID
+  PPID
+  User
+  Command
+  Cmdline
+  Exe
+  StartedAt
+  CPUPercent
+  MemoryRSS
+  MemoryPercent
+  WorkingDir
+  Container
+  Service
+  Sockets
+  Env
+  Memory
+  IO
+  FileDescs
+  FDCount
+  FDLimit
+  Children
+  ThreadCount
+}
+
+class Result {
+  Target
+  ResolvedTarget
+  Process
+  RestartCount
+  Ancestry
+  Children
+  Source
+  Warnings
+  SocketInfo
+  ResourceContext
+  FileContext
+  SecurityContext
+  Risk
+  TimelineContext
+  NamespaceContext
+  CgroupContext
+}
+
+class Source {
+  Type
+  Name
+  Description
+  UnitFile
+  Details
+}
+
+class Socket {
+  Inode
+  Port
+  Address
+  State
+  Protocol
+  NetNS
+  NetNSInode
+  IsolatedNetNS
+}
+
+class SocketInfo {
+  Port
+  State
+  LocalAddr
+  RemoteAddr
+  Explanation
+  Workaround
+}
+
+class ResourceContext {
+  EnergyImpact
+  PreventsSleep
+  ThermalState
+  CPUUsage
+  MemoryUsage
+}
+
+class FileContext {
+  OpenFiles
+  FileLimit
+  LockedFiles
+  WatchedDirs
+}
+
+class SecurityContext {
+  User
+  Uid
+  CapEff
+  CapPrm
+  CapBnd
+  NoNewPrivs
+  Seccomp
+  SELinuxLabel
+  AppArmorLabel
+  ExeDeleted
+  CwdWritable
+  ExeWritable
+}
+
+class RiskAssessment {
+  Level
+  Score
+  BaseScore
+  Reasons
+  SuppressedReasons
+  Breakdown
+  PolicyName
+  PolicyMatches
+  PolicyDenyMatches
+}
+
+class TimelineContext {
+  ProcessStartedAt
+  ParentStarts
+  SystemdUnit
+  SystemdActivatedAt
+  SystemdExecStartedAt
+  SystemdRestartCount
+  ContainerName
+  ContainerCreatedAt
+  ContainerStartedAt
+  Warnings
+}
+
+class NamespaceInfo {
+  Name
+  Inode
+  HostInode
+  Isolated
+  Link
+}
+
+class NamespaceContext {
+  Namespaces
+  NSpid
+  ObservedPID
+  NamespacePID
+  IsolatedCount
+}
+
+class CgroupEntry {
+  Hierarchy
+  Controllers
+  Path
+}
+
+class CgroupContext {
+  Version
+  Path
+  Controllers
+  Entries
+  Runtime
+  ContainerID
+  PodUID
+  QoSClass
+  KubernetesContainerID
+  SystemdUnit
+  Slice
+  Scope
+  CPUQuotaUS
+  CPUPeriodUS
+  CPUWeight
+  CPUUsageUS
+  MemoryCurrent
+  MemoryMax
+  MemoryHigh
+  PidsCurrent
+  PidsMax
+  MemoryEvents
+  MemoryPressure
+  CPUPressure
+  IOPressure
+  IOMax
+  IOStat
+}
+
+class OpenPort {
+  PID
+  Port
+  Address
+  Protocol
+  State
+  Inode
+  NetNS
+  NetNSInode
+  IsolatedNetNS
+}
+
+class LockedFile {
+  PID
+  Process
+  Type
+  Mode
+  Path
+}
+
+class ContainerMatch {
+  Runtime
+  ID
+  Name
+  Type
+  Image
+  Command
+  State
+  Status
+  Health
+  HostPID
+  CreatedAt
+  StartedAt
+  Networks
+  Mounts
+  Ports
+  Profiles
+  Snapshots
+  StoragePool
+  ImageFingerprint
+  InternalPorts
+  Remote
+  Project
+  ConfigSummary
+  ComposeProject
+  ComposeService
+}
+
+class CgroupRow {
+  PID
+  User
+  Process
+  Runtime
+  Unit
+  Slice
+  Scope
+  Path
+  Memory
+  Pids
+  Pressure
+  IO
+  QoSClass
+}
+
+class NamespaceRow {
+  PID
+  User
+  Process
+  IsolatedCount
+  Isolated
+  PIDMap
+  NetNS
+  MntNS
+  UserNS
+}
+
+class TUIState {
+  tab
+  cursor
+  offset
+  detail_tab
+  filter_text
+  detail
+  help_overlay
+  detail_pid
+  process_side_focus
+  process_tree_cursor
+  data
+  detail_cache
+  detail_container
+}
+
+Target --> Result
+Result --> Process
+Result --> Source
+Result --> SocketInfo
+Result --> ResourceContext
+Result --> FileContext
+Result --> SecurityContext
+Result --> RiskAssessment
+Result --> TimelineContext
+Result --> NamespaceContext
+Result --> CgroupContext
+Process "1" --> "*" Process : ancestry / children
+Process --> Socket
+NamespaceContext --> NamespaceInfo
+CgroupContext --> CgroupEntry
+TUIState --> OpenPort
+TUIState --> LockedFile
+TUIState --> ContainerMatch
+TUIState --> CgroupRow
+TUIState --> NamespaceRow
+
+@enduml

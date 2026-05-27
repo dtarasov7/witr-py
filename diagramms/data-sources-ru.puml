@@ -1,0 +1,45 @@
+@startuml
+title Источники runtime-данных
+
+rectangle "Коллекторы witr.py" as Collectors {
+  component "Коллектор процессов" as ProcessCollector
+  component "Коллектор сокетов" as SocketCollector
+  component "Коллектор файлов" as FileCollector
+  component "Коллектор контейнеров" as ContainerCollector
+  component "Коллектор namespaces" as NamespaceCollector
+  component "Коллектор cgroups" as CgroupCollector
+  component "Коллектор security/risk" as SecurityCollector
+  component "Определение источника" as SourceDetector
+}
+
+database "/proc/<pid>/stat\n/proc/<pid>/cmdline\n/proc/<pid>/status\n/proc/<pid>/environ\n/proc/<pid>/fd\n/proc/<pid>/fdinfo" as ProcPid
+database "/proc/net/*\n/proc/<pid>/net/*" as ProcNet
+database "/proc/<pid>/ns/*" as ProcNs
+database "/proc/<pid>/cgroup" as ProcCgroup
+database "/proc/locks" as ProcLocks
+database "/sys/fs/cgroup/*" as SysCgroup
+database "/sys/dev/block/*" as SysBlock
+component "docker / podman / nerdctl\ncrictl / incus / lxc / lxc-info" as Runtimes
+component "systemctl" as Systemctl
+component "lsof / netstat" as ExternalTools
+
+ProcessCollector --> ProcPid
+SocketCollector --> ProcNet
+SocketCollector --> ProcPid : inode в fd владельца
+SocketCollector --> ProcNs : netns inode
+FileCollector --> ProcLocks
+FileCollector --> ProcPid : open fd / fdinfo
+FileCollector --> ExternalTools : fallback вне Linux
+ContainerCollector --> Runtimes
+ContainerCollector --> ProcCgroup : LXC/Incus scan fallback
+NamespaceCollector --> ProcNs
+NamespaceCollector --> ProcPid : NSpid из status
+CgroupCollector --> ProcCgroup
+CgroupCollector --> SysCgroup
+CgroupCollector --> SysBlock : major:minor -> device
+SecurityCollector --> ProcPid
+SourceDetector --> ProcPid
+SourceDetector --> Systemctl : systemd properties/status
+SourceDetector --> Runtimes : container hints
+
+@enduml

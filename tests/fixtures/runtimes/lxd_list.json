@@ -1,0 +1,19 @@
+[
+  {
+    "name": "db",
+    "type": "container",
+    "status": "Running",
+    "profiles": ["default"],
+    "config": {
+      "image.description": "Ubuntu 24.04 LTS",
+      "volatile.base_image": "abcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcdefabcd"
+    },
+    "devices": {
+      "root": {
+        "type": "disk",
+        "path": "/",
+        "pool": "fast-zfs"
+      }
+    }
+  }
+]

@@ -1,0 +1,77 @@
+@startuml
+title Конвейер обработки целей CLI
+
+start
+:Разобрать флаги командной строки;
+if (help/version?) then (да)
+  :Вывести или записать через --output;
+  stop
+endif
+
+:Проверить взаимоисключающие graph flags;
+:Загрузить risk policy;
+:Настроить container runtime / Incus remote / project;
+
+if (Интерактивный режим?) then (да)
+  if (--output задан?) then (да)
+    :Вернуть invalid input;
+    stop
+  endif
+  :Запустить curses TUI;
+  stop
+endif
+
+if (Целей нет?) then (да)
+  if (--output задан?) then (да)
+    :Вернуть invalid input;
+    stop
+  endif
+  :Запустить curses TUI;
+  stop
+endif
+
+:Собрать цели в порядке командной строки;
+
+repeat
+  if (container target?) then (да)
+    :resolve_container + enrich;
+    if (host PID видим и принят?) then (да)
+      :analyze_pid(host PID);
+      :container label + timeline warnings + risk;
+    else (нет)
+      :container fallback result;
+    endif
+  else (нет)
+    :resolve_target в PID;
+    if (port PID=1 systemd?) then (да)
+      :best-effort systemd socket service;
+    endif
+    :analyze_pid(PID);
+    if (port target?) then (да)
+      :socket state / explanation;
+    endif
+  endif
+
+  if (JSON режим?) then (да)
+    :Добавить JSON result/error;
+  elseif (Graph режим?) then (да)
+    :Добавить graph item\nили вывести single graph;
+  else (нет)
+    :Отрисовать text / short / tree /\nwarnings / risk / explain-risk / env;
+  endif
+repeat while (Есть ещё цели?) is (да)
+
+if (JSON multi-target?) then (да)
+  :Вывести JSON массив;
+elseif (Graph multi-target?) then (да)
+  :Вывести aggregate graph;
+endif
+
+if (--output задан?) then (да)
+  :Записать stdout buffer в UTF-8 файл;
+endif
+
+:Вернуть максимальный exit code;
+stop
+
+@enduml
